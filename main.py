@@ -18,10 +18,29 @@ ENTRY = (
 
 
 def main() -> None:
+    # Gate (RULES.txt): /output/entry.txt must be UTF-8 text of 1 to 199
+    # characters, not only white space. Fail hard instead of silently
+    # writing an invalid entry.
+    if not 1 <= len(ENTRY) <= 199:
+        raise SystemExit(f"entry is {len(ENTRY)} characters, gate needs 1-199")
+    if not ENTRY.strip():
+        raise SystemExit("entry is only white space")
+    if "\n" in ENTRY or "\r" in ENTRY:
+        raise SystemExit("entry must be a single line")
+    ENTRY.encode("utf-8")
+
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
         f.write(ENTRY)
+
+    # Verify what was actually written, not just what we meant to write.
+    with open(os.path.join(out_dir, "entry.txt"), encoding="utf-8") as f:
+        written = f.read()
+    if written != ENTRY:
+        raise SystemExit("written entry differs from ENTRY")
+    if not 1 <= len(written) <= 199 or not written.strip():
+        raise SystemExit("written entry fails the 1-199 character gate")
 
 
 if __name__ == "__main__":
